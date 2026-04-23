@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Desi ❤️</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    font-family: Arial, sans-serif;
+}
+
+.text-love {
+    position: absolute;
+    bottom: 50px;
+    width: 100%;
+    text-align: center;
+    color: #ff4da6;
+    font-size: 36px;
+    font-weight: bold;
+    letter-spacing: 4px;
+
+    text-shadow: 
+        0 0 10px #ff4da6,
+        0 0 20px #ff4da6,
+        0 0 40px #ff4da6;
+
+    animation: floatText 3s ease-in-out infinite,
+               glowText 2s ease-in-out infinite alternate,
+               scaleText 2s ease-in-out infinite;
+}
+
+@keyframes floatText {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+}
+
+@keyframes glowText {
+    from {
+        text-shadow: 0 0 10px #ff4da6, 0 0 20px #ff4da6;
+    }
+    to {
+        text-shadow: 0 0 20px #ff4da6, 0 0 40px #ff4da6, 0 0 60px #ff4da6;
+    }
+}
+
+@keyframes scaleText {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+</style>
+</head>
+<body>
+
+<div class="text-love">
+    I LOVE DESI ❤️
+</div>
+
+<svg width="0" height="0">
+<path id="heartPath" d="M300,150 
+     C300,50 400,50 400,150 
+     C400,250 300,300 300,350 
+     C300,300 200,250 200,150 
+     C200,50 300,50 300,150" />
+</svg>
+
+<script>
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 5000);
+camera.position.z = 650;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio > 1 ? 2 : 1);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+const tl = gsap.timeline({ repeat: -1, yoyo: true });
+
+const path = document.querySelector("#heartPath");
+const length = path.getTotalLength();
+
+const vertices = [];
+
+/* 🔥 LOVE LEBIH TEBAL & BESAR */
+for (let i = 0; i < length; i += 0.6) {
+    const point = path.getPointAtLength(i);
+
+    const vector = new THREE.Vector3(point.x * 1.8, -point.y * 1.8, 0);
+
+    vector.x += (Math.random() - 0.5) * 25;
+    vector.y += (Math.random() - 0.5) * 25;
+    vector.z += (Math.random() - 0.5) * 60;
+
+    vertices.push(vector);
+
+    tl.from(vector, {
+        x: 0,
+        y: 0,
+        z: 0,
+        ease: "power2.inOut",
+        duration: Math.random() * 2 + 2
+    }, i * 0.001);
+}
+
+const geometry = new THREE.BufferGeometry().setFromPoints(vertices);
+
+/* 🔥 PARTICLE LEBIH NYALA */
+const material = new THREE.PointsMaterial({
+    color: 0xff4da6,
+    size: 6,
+    blending: THREE.AdditiveBlending,
+    transparent: true,
+    opacity: 1
+});
+
+const particles = new THREE.Points(geometry, material);
+
+/* 🔥 POSISI DISESUAIKAN */
+particles.position.x -= 540;
+particles.position.y += 480;
+
+scene.add(particles);
+
+/* ROTASI */
+gsap.fromTo(scene.rotation, { y: -0.2 }, {
+    y: 0.2,
+    repeat: -1,
+    yoyo: true,
+    duration: 3
+});
+
+/* RENDER */
+function render() {
+    requestAnimationFrame(render);
+    geometry.setFromPoints(vertices);
+    renderer.render(scene, camera);
+}
+render();
+
+/* RESIZE */
+window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
